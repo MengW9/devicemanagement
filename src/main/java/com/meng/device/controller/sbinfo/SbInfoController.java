@@ -32,23 +32,36 @@ public class SbInfoController {
     }
 
     @RequestMapping(value = "insertSbInfo", method = RequestMethod.POST, produces = "application/json;charset=UTF-8")
-    public Result insertSbInfo(@RequestParam Map<String, Object> paramMap) throws Exception {
-        String sbname = paramMap.get("sbname").toString();
-        String sbscrq = paramMap.get("sbscrq").toString();
-        String sbwyrxb = paramMap.get("sbwyrxb").toString();
-        String sbjg = paramMap.get("sbjg").toString();
-        String sblxId = paramMap.get("sblxId").toString();
+    public Result insertSbInfo(@RequestParam Map<String, Object> paramMap) {
+        String sbname = getTrimmedParam(paramMap, "sbname");
+        String sbscrq = getTrimmedParam(paramMap, "sbscrq");
+        String sbwyrxb = getTrimmedParam(paramMap, "sbwyrxb");
+        String sbjg = getTrimmedParam(paramMap, "sbjg");
+        String sblxId = getTrimmedParam(paramMap, "sblxId");
+        // Why: 先做空值校验再转换类型，避免缺参触发 NullPointerException 返回 500
         if (sbname.isEmpty() || sbscrq.isEmpty() || sbwyrxb.isEmpty() || sbjg.isEmpty() || sblxId.isEmpty()) {
-            throw new Exception("设备信息不能为空");
+            return ResultGenerator.genFailResult("设备信息不能为空");
         }
-        SbInfo sbInfo = new SbInfo();
-        sbInfo.setSbname(sbname);
-        sbInfo.setSbscrq(Date.valueOf(sbscrq));
-        sbInfo.setSbwyrxb(sbwyrxb);
-        sbInfo.setSbjg(Integer.parseInt(sbjg));
-        sbInfo.setSblxId(Integer.parseInt(sblxId));
-        sbinfoService.insertSbInfo(sbInfo);
-        return ResultGenerator.genSuccessResult();
+        try {
+            SbInfo sbInfo = new SbInfo();
+            sbInfo.setSbname(sbname);
+            sbInfo.setSbscrq(Date.valueOf(sbscrq));
+            sbInfo.setSbwyrxb(sbwyrxb);
+            sbInfo.setSbjg(Integer.parseInt(sbjg));
+            sbInfo.setSblxId(Integer.parseInt(sblxId));
+            sbinfoService.insertSbInfo(sbInfo);
+            return ResultGenerator.genSuccessResult();
+        } catch (IllegalArgumentException e) {
+            return ResultGenerator.genFailResult("参数格式错误：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 安全读取并去除首尾空白的请求参数
+     */
+    private String getTrimmedParam(Map<String, Object> paramMap, String key) {
+        Object val = paramMap == null ? null : paramMap.get(key);
+        return val == null ? "" : val.toString().trim();
     }
 
     /**

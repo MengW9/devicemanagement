@@ -15,7 +15,8 @@
         WHERE
             sbinfo.sblx_id = sblx.sblx_id
     </select>
+    <!-- Why: 查重接口返回 Integer 数量，使用 COUNT(1) 避免 SELECT * 返回首列/多行异常或空结果 NPE -->
     <select id="selectInfoName" parameterType="java.lang.String" resultType="java.lang.Integer">
-        SELECT * FROM sbinfo WHERE sbinfo.sbname = #{name}
+        SELECT COUNT(1) FROM sbinfo WHERE sbinfo.sbname = #{name}
     </select>
 </mapper>
